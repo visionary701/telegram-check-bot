@@ -33,8 +33,13 @@ def build_subscribe_keyboard() -> InlineKeyboardMarkup:
 
 
 async def is_user_subscribed(user_id: int) -> bool:
-    member = await bot.get_chat_member(chat_id=CHECK_CHANNEL, user_id=user_id)
-    return member.status in SUBSCRIBED_STATUSES
+    try:
+        member = await bot.get_chat_member(chat_id=CHECK_CHANNEL, user_id=user_id)
+        logging.info("CHECK_CHANNEL=%s user=%s status=%s", CHECK_CHANNEL, user_id, member.status)
+        return member.status in SUBSCRIBED_STATUSES
+    except Exception as e:
+        logging.exception("get_chat_member xatosi (%s): %s", CHECK_CHANNEL, e)
+        return False
 
 
 @dp.message(CommandStart())
@@ -77,3 +82,4 @@ async def main() -> None:
 
 if __name__ == "__main__":
     asyncio.run(main())
+
